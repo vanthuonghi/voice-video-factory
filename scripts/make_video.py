@@ -36,6 +36,7 @@ def wait_health(limit=900):
 
 def install_model():
     models = api("/models", timeout=120)
+    print("models response type:", type(models).__name__, "keys:", list(models)[:8] if isinstance(models, dict) else "list")
     items = models if isinstance(models, list) else models.get("models", models.get("data", []))
     target = next((m for m in items if (m.get("repo_id") == "k2-fsa/OmniVoice"
                  or "omnivoice" in str(m.get("id", "")).lower())
@@ -94,12 +95,15 @@ def clone_voice():
 def synthesize(profile_id):
     text = (ROOT / "script.txt").read_text(encoding="utf-8").strip()
     out = ROOT / "video" / "assets" / "voiceover.wav"
-    body, ct = multipart({"model": "omnivoice", "voice": profile_id, "input": text,
-                          "response_format": "wav"}, {})
-    req = urllib.request.Request(URL + "/v1/audio/speech", data=body, method="POST",
-        headers={**HEAD, "Content-Type": ct, "User-Agent": "voice-video-factory"})
-    with urllib.request.urlopen(req, timeout=1200) as r:
-        out.write_bytes(r.read())
+    payload = json.dumps({"model": "omnivoice", "voice": profile_id, "input": text,
+                          "response_format": "wav"}).encode()
+    req = urllib.request.Request(URL + "/v1/audio/speech", data=payload, method="POST",
+        headers={**HEAD, "Content-Type": "application/json", "User-Agent": "voice-video-factory"})
+    try:
+        with urllib.request.urlopen(req, timeout=1200) as r:
+            out.write_bytes(r.read())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError("speech HTTP %s: %s" % (e.code, e.read()[:600]!r))
     print("audio bytes:", out.stat().st_size)
     return out
 
