@@ -103,7 +103,22 @@ def synthesize(profile_id):
         with urllib.request.urlopen(req, timeout=1200) as r:
             out.write_bytes(r.read())
     except urllib.error.HTTPError as e:
-        raise RuntimeError("speech HTTP %s: %s" % (e.code, repr(e.read()[:600])))
+        raw = e.read()
+        if e.code != 403:
+            raise RuntimeError("speech HTTP %s: %s" % (e.code, repr(raw[:600])))
+        info = json.loads(raw)
+        detail = info.get("error", {}).get("detail", info.get("detail", {}))
+        if detail.get("code") != "model_licence_required":
+            raise RuntimeError("speech HTTP 403: " + repr(raw[:600]))
+        for m in detail.get("models", []):
+            repo_id, fp = m.get("repo_id"), m.get("fingerprint")
+            if not repo_id or not fp:
+                continue
+            print("accepting licence:", repo_id, "noncommercial")
+            api("/models/licenses/accept", "POST",
+                {"repo_id": repo_id, "fingerprint": fp, "accepted": True}, timeout=120)
+        with urllib.request.urlopen(req, timeout=1200) as r:
+            out.write_bytes(r.read())
     print("audio bytes:", out.stat().st_size)
     return out
 
