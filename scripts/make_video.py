@@ -95,6 +95,7 @@ def clone_voice():
 def synthesize(profile_id):
     text = (ROOT / "script.txt").read_text(encoding="utf-8").strip()
     out = ROOT / "video" / "assets" / "voiceover.wav"
+    out.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps({"model": "omnivoice", "voice": profile_id, "input": text,
                           "response_format": "wav"}).encode()
     req = urllib.request.Request(URL + "/v1/audio/speech", data=payload, method="POST",
