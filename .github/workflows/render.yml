@@ -1,0 +1,88 @@
+name: Render Voice Video
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'script.txt'
+      - 'assets/**'
+      - 'scripts/**'
+      - 'video/**'
+      - '.github/workflows/render.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voice-video-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.19'
+
+      - name: Cache VoiceStudio model (2.4GB)
+        uses: actions/cache@v4
+        with:
+          path: .voicestudio-data
+          key: voicestudio-omnivoice-${{ runner.os }}-v1
+
+      - name: Start VoiceStudio backend
+        run: |
+          mkdir -p .voicestudio-data
+          docker run -d --name voicestudio \
+            -p 3900:3900 \
+            -e OMNIVOICE_API_KEY=ci-key \
+            -e OMNIVOICE_DATA_DIR=/app/omnivoice_data \
+            -e OMNIVOICE_ANALYTICS_DISABLED=1 \
+            -v "$PWD/.voicestudio-data:/app/omnivoice_data" \
+            ghcr.io/debpalash/voicestudio:stable
+          echo "container started"
+
+      - name: Clone voice + synthesize + build HTML
+        env:
+          OMNIVOICE_API_KEY: ci-key
+          VOICESTUDIO_URL: http://127.0.0.1:3900
+        run: python3 scripts/make_video.py
+
+      - name: Render MP4 with HyperFrames
+        run: |
+          cd video
+          npx --yes hyperframes@0.10.0 check || true
+          npx --yes hyperframes@0.10.0 render --output=../output/video.mp4 -w 2
+
+      - name: Verify video
+        run: |
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height \
+            -of default=noprint_wrappers=1 output/video.mp4
+          test -s output/video.mp4
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-video
+          path: output/video.mp4
+          retention-days: 30
+
+      - name: Publish to fixed release URL
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: moi-nhat
+          name: Video mới nhất
+          files: output/video.mp4
+          overwrite_files: true
+          fail_on_unmatched_files: true

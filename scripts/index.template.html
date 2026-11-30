@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+:root{--bg:#050b18;--cyan:#38d9ff;--ink:#fff}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+#root{width:1080px;height:1920px;position:relative;background:radial-gradient(circle at 50% 35%,#102447,#050b18 70%)}
+#brand{position:absolute;top:90px;left:0;right:0;text-align:center;color:var(--cyan);font-size:26px;letter-spacing:.18em}
+.line{position:absolute;top:760px;left:70px;right:70px;font-size:56px;line-height:1.35;font-weight:700;text-align:center}
+#tag{position:absolute;bottom:150px;left:0;right:0;text-align:center;color:#9ab;font-size:26px}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="1080" data-height="1920">
+  <audio id="vo" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0" src="assets/voiceover.wav"></audio>
+  <div id="brand">VĂN HỈ OFFICIAL · AI AGENT</div>
+__CLIPS__
+  <div id="tag">vanhi.id.vn</div>
+</div>
+<script>
+const tl = gsap.timeline({paused:true});
+__ANIMS__
+window.__timelines["main"] = tl; tl.seek(0);
+</script></body></html>
