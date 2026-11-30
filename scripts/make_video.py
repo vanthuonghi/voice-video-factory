@@ -103,7 +103,7 @@ def synthesize(profile_id):
         with urllib.request.urlopen(req, timeout=1200) as r:
             out.write_bytes(r.read())
     except urllib.error.HTTPError as e:
-        raise RuntimeError("speech HTTP %s: %s" % (e.code, e.read()[:600]!r))
+        raise RuntimeError("speech HTTP %s: %s" % (e.code, repr(e.read()[:600])))
     print("audio bytes:", out.stat().st_size)
     return out
 
