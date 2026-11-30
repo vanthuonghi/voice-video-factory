@@ -131,7 +131,7 @@ def duration(path):
 
 def build_html(dur):
     lines = [l.strip() for l in (ROOT / "script.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
-    lines = lines[:6]
+    lines = lines[:8]
     per = dur / max(len(lines), 1)
     clips, anims = [], []
     for i, line in enumerate(lines):

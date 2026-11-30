@@ -1,4 +1,8 @@
-Chào bạn. Đây là video thử nghiệm quy trình VoiceStudio và HyperFrames.
-Giọng nói được tạo từ một mẫu giọng tham khảo, hoàn toàn tự động.
-Bạn có thể thay mẫu này bằng giọng của mình và chạy lại chỉ với một cú click.
-Mọi thứ đều v chạy trên máy chủ, bạn không cần cài gì hết.
+Mỗi ngày có mặt trên ba kênh, không cần ngồi viết.
+Workshop Kênh tự chạy với AI Agent.
+Giao AI tự viết, tự đăng, tự nuôi kênh.
+Thứ Ba, mùng một tháng mười hai, lúc tám giờ tối.
+Hỉ mở lại hệ thống đang chạy trên kênh Văn Hỉ Official.
+Một chủ đề vào, ba bài đăng ra. Bạn chỉ việc duyệt.
+Không cần code, không cần designer, hoàn toàn miễn phí.
+Đăng ký trong mô tả. Hẹn gặp bạn tối mai.
